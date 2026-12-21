@@ -1,5 +1,5 @@
 <script setup>
-import { computed, onMounted, ref, watch } from 'vue'
+import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { GOOGLE_CLIENT_ID, RANGE, STORAGE } from './config'
 import { initAuth, isSignedIn, signIn, clearToken } from './lib/google'
 import { AuthError } from './lib/calendar'
@@ -159,6 +159,9 @@ async function start() {
   const firstRun = !readPref(WELCOMED) && readPref(STORAGE.visible) === null
   await loadCalendars()
   showWelcome.value = firstRun
+  // Signing in again after a session lapsed: the events still in the store
+  // are from before, and ensureRange would see them as loaded and keep them.
+  if (loadedFrom.value) return doRefresh()
   const span = initialRange()
   await load(span.from, span.to)
 }
@@ -269,7 +272,59 @@ function selectEvent(event) {
   openRef.value = { id: event.id, calendarId: event.calendarId }
 }
 
-onMounted(boot)
+/* ------------------------------------------------------- coming back */
+
+/**
+ * An installed app is rarely closed: it sits in the background for days and
+ * comes back showing whatever it loaded last, by which time the hour-long
+ * token has lapsed too. A stale calendar is worse than none, so coming back
+ * after a while either reloads the events or, when the token is gone, asks
+ * for the one-tap sign-in rather than leaving old events on screen.
+ */
+const STALE_AFTER_MS = 5 * 60_000
+let hiddenAt = null
+let checkWhenIdle = false
+
+function onVisibility() {
+  if (document.visibilityState === 'hidden') {
+    hiddenAt = Date.now()
+    return
+  }
+  const away = hiddenAt === null ? 0 : Date.now() - hiddenAt
+  hiddenAt = null
+  if (!signedIn.value) return
+  if (isSignedIn() && away < STALE_AFTER_MS) return
+  // Never pull the screen out from under a half-written event or a post in
+  // progress: check again once that's closed.
+  if (midTask()) {
+    checkWhenIdle = true
+    return
+  }
+  catchUp()
+}
+
+function catchUp() {
+  checkWhenIdle = false
+  if (!isSignedIn()) {
+    clearToken()
+    signedIn.value = false
+    authError.value = 'Your Google session ended while the app was in the background. Sign in to see what’s on now.'
+    return
+  }
+  doRefresh()
+}
+
+const midTask = () => Boolean(editing.value || busy.value || activeTool.value || showPoster.value)
+
+watch(midTask, (inTask) => {
+  if (checkWhenIdle && !inTask) catchUp()
+})
+
+onMounted(() => {
+  document.addEventListener('visibilitychange', onVisibility)
+  boot()
+})
+onUnmounted(() => document.removeEventListener('visibilitychange', onVisibility))
 </script>
 
 <template>

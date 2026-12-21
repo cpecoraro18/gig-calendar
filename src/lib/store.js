@@ -189,13 +189,52 @@ export function initialRange() {
 export const loadedFrom = computed(() => loaded.from)
 export const loadedTo = computed(() => loaded.to)
 
-/** Throw away what's loaded and fetch the same span again, from scratch. */
+/**
+ * Fetch the loaded span again, from scratch, and swap it in whole. The old
+ * events stay on screen until the new ones arrive: refreshing when you come
+ * back to the app must not blank the month you're looking at, and anything
+ * deleted elsewhere since only disappears because the fresh copy lacks it.
+ */
 export async function refresh() {
-  const span = loaded.from ? { from: loaded.from, to: loaded.to } : initialRange()
-  byKey.value = new Map()
-  loaded.from = null
-  loaded.to = null
-  await ensureRange(span.from, addDays(span.to, -1))
+  if (!loaded.from) {
+    const span = initialRange()
+    return ensureRange(span.from, span.to)
+  }
+
+  const span = { from: loaded.from, to: loaded.to }
+  const fresh = new Map()
+  const warnings = []
+  loading.value = true
+  try {
+    await Promise.all(
+      visibleCalendars.value.map(async (calendar) => {
+        try {
+          const items = await listEvents(calendar.id, {
+            timeMin: span.from.toISOString(),
+            timeMax: span.to.toISOString(),
+          })
+          for (const item of items) {
+            if (item.status === 'cancelled') continue
+            const event = { ...item, calendarId: calendar.id }
+            fresh.set(eventKey(event), event)
+          }
+        } catch (error) {
+          if (error instanceof AuthError) throw error
+          warnings.push(`${calendar.summary}: ${error.message}`)
+        }
+      })
+    )
+    // If the span moved while this was in flight — a sign-out cleared it, or a
+    // swipe extended it — swapping in this copy would either bring back the
+    // previous account's events or leave a hole the store thinks is loaded.
+    // The newer state wins; this copy is dropped.
+    const same = (a, b) => Boolean(a && b) && a.getTime() === b.getTime()
+    if (!same(loaded.from, span.from) || !same(loaded.to, span.to)) return
+    byKey.value = fresh
+    calendarWarnings.value = warnings
+  } finally {
+    loading.value = false
+  }
 }
 
 export const allEvents = computed(() =>
