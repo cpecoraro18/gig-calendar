@@ -3,7 +3,7 @@
  *
  * A template here is a theme, not a layout: colours, type, a background painter
  * and a few switches the two layout engines in `render.js` read. Splitting it
- * that way is what makes fifty-six of them affordable — the hard part, fitting a
+ * that way is what makes sixty-eight of them affordable — the hard part, fitting a
  * band name and five dates into a fixed rectangle, is written and debugged once,
  * and a new look is a palette and a dozen lines of background.
  *
@@ -274,6 +274,104 @@ const BASIC = [
     kickerInk: 'ink2',
     paint(ctx, S) {
       ctx.fillStyle = '#1a2242'
+      ctx.fillRect(0, 0, S.w, S.h)
+    },
+  },
+  {
+    id: 'forest',
+    name: 'Forest',
+    pal: {
+      bg: '#1f2a22',
+      ink: '#f1ead8',
+      ink2: '#a8a48f',
+      accent: '#f1ead8',
+      accentInk: '#1f2a22',
+      line: 'rgba(241,234,216,0.22)',
+      panel: 'rgba(241,234,216,0.05)',
+    },
+    display: 'serif',
+    displayWeight: 700,
+    displayCaps: false,
+    body: 'serif',
+    chip: 'plain',
+    dateInk: 'ink',
+    kickerInk: 'ink2',
+    paint(ctx, S) {
+      ctx.fillStyle = '#1f2a22'
+      ctx.fillRect(0, 0, S.w, S.h)
+    },
+  },
+  {
+    id: 'oxblood',
+    name: 'Oxblood',
+    pal: {
+      bg: '#4a1418',
+      ink: '#fbf3ee',
+      ink2: '#d2a8a4',
+      accent: '#fbf3ee',
+      accentInk: '#4a1418',
+      line: 'rgba(251,243,238,0.24)',
+      panel: 'rgba(251,243,238,0.05)',
+    },
+    display: 'didone',
+    displayWeight: 700,
+    displayTracking: 0.04,
+    body: 'serif',
+    chip: 'plain',
+    dateInk: 'ink',
+    kickerInk: 'ink2',
+    paint(ctx, S) {
+      ctx.fillStyle = '#4a1418'
+      ctx.fillRect(0, 0, S.w, S.h)
+    },
+  },
+  {
+    id: 'sand',
+    name: 'Sand',
+    pal: {
+      bg: '#e4d6bf',
+      ink: '#1b1813',
+      ink2: '#6e6352',
+      accent: '#1b1813',
+      accentInk: '#e4d6bf',
+      line: 'rgba(27,24,19,0.24)',
+      panel: 'rgba(27,24,19,0.05)',
+    },
+    display: 'condensed',
+    displayWeight: 800,
+    displayTracking: 0.01,
+    align: 'left',
+    rule: 'none',
+    chip: 'plain',
+    dateInk: 'ink',
+    kickerInk: 'ink2',
+    paint(ctx, S) {
+      ctx.fillStyle = '#e4d6bf'
+      ctx.fillRect(0, 0, S.w, S.h)
+    },
+  },
+  {
+    id: 'mist',
+    name: 'Mist',
+    pal: {
+      bg: '#e6e9ed',
+      ink: '#1d2229',
+      ink2: '#6b7480',
+      accent: '#1d2229',
+      accentInk: '#e6e9ed',
+      line: 'rgba(29,34,41,0.18)',
+      panel: 'rgba(29,34,41,0.04)',
+    },
+    displayWeight: 600,
+    displayCaps: false,
+    displayTracking: -0.03,
+    align: 'left',
+    rule: 'none',
+    chip: 'plain',
+    dateInk: 'ink',
+    kickerInk: 'ink2',
+    paint(ctx, S) {
+      ctx.fillStyle = '#e6e9ed'
       ctx.fillRect(0, 0, S.w, S.h)
     },
   },
@@ -1483,6 +1581,316 @@ const BASIC_PHOTO = [
       const bottom = Math.min(S.box.y + S.box.h + 44, S.h)
       ctx.fillStyle = '#fbfaf8'
       ctx.fillRect(0, top, S.w, bottom - top)
+    },
+  },
+  /*
+   * More of the same family, added because these are the ones that get used.
+   * Each is still one idea about where the picture goes and nothing laid over
+   * it: no accent colour, no chip, no ornament.
+   */
+  {
+    id: 'top',
+    name: 'Top',
+    photo: true,
+    pal: {
+      bg: '#0c0c0e',
+      ink: '#ffffff',
+      ink2: '#c4c4c8',
+      accent: '#ffffff',
+      accentInk: '#0c0c0e',
+      line: 'rgba(255,255,255,0.22)',
+      panel: 'rgba(255,255,255,0.06)',
+    },
+    displayWeight: 700,
+    displayTracking: 0.01,
+    chip: 'plain',
+    dateInk: 'ink',
+    kickerInk: 'ink2',
+    /** Full turned upside down: the words hang from the top and the faces keep
+        the bottom, which suits a photo shot from the floor of the room. */
+    boxFor: (S) => {
+      const h = S.full.h * (S.mode === 'list' ? 0.7 : 0.46)
+      return { x: S.full.x, y: S.full.y, w: S.full.w, h }
+    },
+    paint(ctx, S) {
+      const full = { x: 0, y: 0, w: S.w, h: S.h }
+      ctx.fillStyle = '#0c0c0e'
+      ctx.fillRect(0, 0, S.w, S.h)
+      P.photoFill(ctx, S, full)
+      const end = Math.min(Math.max((S.box.y + S.box.h + 220) / S.h, 0.3), 0.95)
+      P.scrim(ctx, full, [
+        [0, 'rgba(12,12,14,0.9)'],
+        [Math.max(end - 0.18, 0.05), S.mode === 'list' ? 'rgba(12,12,14,0.84)' : 'rgba(12,12,14,0.6)'],
+        [end, 'rgba(12,12,14,0.06)'],
+        [1, 'rgba(12,12,14,0)'],
+      ])
+    },
+  },
+  {
+    id: 'left',
+    name: 'Left',
+    photo: true,
+    pal: {
+      bg: '#0e0e10',
+      ink: '#ffffff',
+      ink2: '#c9c9cd',
+      accent: '#ffffff',
+      accentInk: '#0e0e10',
+      line: 'rgba(255,255,255,0.24)',
+      panel: 'rgba(255,255,255,0.06)',
+    },
+    displayWeight: 700,
+    displayCaps: false,
+    displayTracking: -0.025,
+    align: 'left',
+    rule: 'none',
+    chip: 'plain',
+    dateInk: 'ink',
+    kickerInk: 'ink2',
+    boxFor: (S) => lower(S, S.mode === 'list' ? 0.7 : 0.42),
+    paint(ctx, S) {
+      const full = { x: 0, y: 0, w: S.w, h: S.h }
+      ctx.fillStyle = '#0e0e10'
+      ctx.fillRect(0, 0, S.w, S.h)
+      P.photoFill(ctx, S, full)
+      const start = Math.min(Math.max((S.box.y - 260) / S.h, 0.05), 0.7)
+      P.scrim(ctx, full, [
+        [0, 'rgba(14,14,16,0)'],
+        [start, 'rgba(14,14,16,0.05)'],
+        [Math.min(start + 0.2, 0.95), S.mode === 'list' ? 'rgba(14,14,16,0.86)' : 'rgba(14,14,16,0.66)'],
+        [1, 'rgba(14,14,16,0.94)'],
+      ])
+      // A second, sideways shade under the ragged left edge of the type.
+      P.scrim(ctx, full, [
+        [0, 'rgba(14,14,16,0.28)'],
+        [0.7, 'rgba(14,14,16,0)'],
+      ], true)
+    },
+  },
+  {
+    id: 'mono',
+    name: 'Mono',
+    photo: true,
+    pal: {
+      bg: '#111111',
+      ink: '#ffffff',
+      ink2: '#cfcfcf',
+      accent: '#ffffff',
+      accentInk: '#111111',
+      line: 'rgba(255,255,255,0.26)',
+      panel: 'rgba(255,255,255,0.06)',
+    },
+    displayWeight: 700,
+    displayTracking: 0.03,
+    chip: 'plain',
+    dateInk: 'ink',
+    kickerInk: 'ink2',
+    boxFor: (S) => S.full,
+    paint(ctx, S) {
+      const full = { x: 0, y: 0, w: S.w, h: S.h }
+      ctx.fillStyle = '#111111'
+      ctx.fillRect(0, 0, S.w, S.h)
+      P.photoFill(ctx, S, full)
+      // Black and white, which flatters a dark room and mismatched stage lights.
+      ctx.save()
+      ctx.globalCompositeOperation = 'saturation'
+      ctx.fillStyle = '#808080'
+      ctx.fillRect(0, 0, S.w, S.h)
+      ctx.restore()
+      P.scrim(ctx, full, [
+        [0, 'rgba(17,17,17,0.55)'],
+        [0.5, 'rgba(17,17,17,0.42)'],
+        [1, 'rgba(17,17,17,0.66)'],
+      ])
+    },
+  },
+  {
+    id: 'fade',
+    name: 'Fade',
+    photo: true,
+    pal: {
+      bg: '#0f0f12',
+      ink: '#f6f5f2',
+      ink2: '#a9a8a4',
+      accent: '#f6f5f2',
+      accentInk: '#0f0f12',
+      line: 'rgba(246,245,242,0.2)',
+      panel: 'rgba(246,245,242,0.05)',
+    },
+    displayWeight: 700,
+    displayTracking: 0.01,
+    chip: 'plain',
+    dateInk: 'ink',
+    kickerInk: 'ink2',
+    /** Like Header, but the picture dissolves into the ground instead of
+        stopping at a hard edge. */
+    well(S) {
+      return { x: 0, y: 0, w: S.w, h: wellHeight(S, S.full.h * (S.mode === 'list' ? 0.46 : 0.7)) + S.full.y }
+    },
+    boxFor(S) {
+      return below(S, this.well(S).h - 40)
+    },
+    paint(ctx, S) {
+      ctx.fillStyle = '#0f0f12'
+      ctx.fillRect(0, 0, S.w, S.h)
+      const rect = this.well(S)
+      P.photoFill(ctx, S, rect)
+      P.scrim(ctx, rect, [
+        [0, 'rgba(15,15,18,0)'],
+        [0.55, 'rgba(15,15,18,0)'],
+        [1, 'rgba(15,15,18,1)'],
+      ])
+    },
+  },
+  {
+    id: 'gallery',
+    name: 'Gallery',
+    photo: true,
+    pal: {
+      bg: '#fafaf7',
+      ink: '#141414',
+      ink2: '#737370',
+      accent: '#141414',
+      accentInk: '#fafaf7',
+      line: 'rgba(20,20,20,0.18)',
+      panel: 'rgba(20,20,20,0.04)',
+    },
+    display: 'didone',
+    displayWeight: 700,
+    displayTracking: 0.05,
+    body: 'serif',
+    chip: 'plain',
+    dateInk: 'ink',
+    kickerInk: 'ink2',
+    /** A print on a wall: even margins on three sides and a thin keyline. */
+    well(S) {
+      const h = wellHeight(S, S.full.h * (S.mode === 'list' ? 0.36 : 0.6))
+      return { x: S.full.x, y: S.full.y, w: S.full.w, h }
+    },
+    boxFor(S) {
+      const rect = this.well(S)
+      return below(S, rect.y + rect.h + 60)
+    },
+    paint(ctx, S) {
+      ctx.fillStyle = '#fafaf7'
+      ctx.fillRect(0, 0, S.w, S.h)
+      const rect = this.well(S)
+      P.photoFill(ctx, S, rect)
+      ctx.strokeStyle = 'rgba(20,20,20,0.2)'
+      ctx.lineWidth = 2
+      ctx.strokeRect(rect.x - 14, rect.y - 14, rect.w + 28, rect.h + 28)
+    },
+  },
+  {
+    id: 'circle',
+    name: 'Circle',
+    photo: true,
+    pal: {
+      bg: '#f3efe8',
+      ink: '#1c1a17',
+      ink2: '#716b62',
+      accent: '#1c1a17',
+      accentInk: '#f3efe8',
+      line: 'rgba(28,26,23,0.2)',
+      panel: 'rgba(28,26,23,0.05)',
+    },
+    displayWeight: 700,
+    displayCaps: false,
+    displayTracking: -0.02,
+    chip: 'plain',
+    dateInk: 'ink',
+    kickerInk: 'ink2',
+    well(S) {
+      const side = Math.min(S.full.w * 0.82, wellHeight(S, S.full.h * (S.mode === 'list' ? 0.3 : 0.5)))
+      return { x: (S.w - side) / 2, y: S.full.y, w: side, h: side }
+    },
+    boxFor(S) {
+      const rect = this.well(S)
+      return below(S, rect.y + rect.h + 56)
+    },
+    paint(ctx, S) {
+      ctx.fillStyle = '#f3efe8'
+      ctx.fillRect(0, 0, S.w, S.h)
+      const rect = this.well(S)
+      P.photoFill(ctx, S, rect, { radius: rect.w / 2 })
+    },
+  },
+  {
+    id: 'border',
+    name: 'Border',
+    photo: true,
+    pal: {
+      bg: '#ffffff',
+      ink: '#ffffff',
+      ink2: '#d6d6d6',
+      accent: '#ffffff',
+      accentInk: '#111111',
+      line: 'rgba(255,255,255,0.26)',
+      panel: 'rgba(255,255,255,0.06)',
+    },
+    displayWeight: 700,
+    displayTracking: 0.01,
+    chip: 'plain',
+    dateInk: 'ink',
+    kickerInk: 'ink2',
+    /** Full, inside a white frame: the same photo reads as a print, not a feed. */
+    frame: (S) => ({ x: 44, y: 44, w: S.w - 88, h: S.h - 88 }),
+    boxFor(S) {
+      const box = lower(S, S.mode === 'list' ? 0.7 : 0.44)
+      const inset = 24
+      return { x: box.x + inset, y: box.y, w: box.w - inset * 2, h: box.h }
+    },
+    paint(ctx, S) {
+      ctx.fillStyle = '#ffffff'
+      ctx.fillRect(0, 0, S.w, S.h)
+      const rect = this.frame(S)
+      P.photoFill(ctx, S, rect)
+      const start = Math.min(Math.max((S.box.y - 220 - rect.y) / rect.h, 0.05), 0.7)
+      P.scrim(ctx, rect, [
+        [0, 'rgba(12,12,14,0)'],
+        [start, 'rgba(12,12,14,0.08)'],
+        [Math.min(start + 0.18, 0.95), S.mode === 'list' ? 'rgba(12,12,14,0.84)' : 'rgba(12,12,14,0.62)'],
+        [1, 'rgba(12,12,14,0.92)'],
+      ])
+    },
+  },
+  {
+    id: 'caption',
+    name: 'Caption',
+    photo: true,
+    pal: {
+      bg: '#0c0c0e',
+      ink: '#ffffff',
+      ink2: '#d2d2d6',
+      accent: '#ffffff',
+      accentInk: '#0c0c0e',
+      line: 'rgba(255,255,255,0.22)',
+      panel: 'rgba(255,255,255,0.06)',
+    },
+    display: 'serif',
+    displayWeight: 700,
+    displayCaps: false,
+    body: 'serif',
+    align: 'left',
+    rule: 'none',
+    chip: 'plain',
+    dateInk: 'ink',
+    kickerInk: 'ink2',
+    /** The photo first and the words as small as they can be and still read —
+        for a picture good enough to carry the post on its own. */
+    boxFor: (S) => lower(S, S.mode === 'list' ? 0.66 : 0.34),
+    paint(ctx, S) {
+      const full = { x: 0, y: 0, w: S.w, h: S.h }
+      ctx.fillStyle = '#0c0c0e'
+      ctx.fillRect(0, 0, S.w, S.h)
+      P.photoFill(ctx, S, full)
+      const start = Math.min(Math.max((S.box.y - 160) / S.h, 0.05), 0.8)
+      P.scrim(ctx, full, [
+        [0, 'rgba(12,12,14,0)'],
+        [start, 'rgba(12,12,14,0)'],
+        [Math.min(start + 0.14, 0.97), S.mode === 'list' ? 'rgba(12,12,14,0.82)' : 'rgba(12,12,14,0.55)'],
+        [1, 'rgba(12,12,14,0.85)'],
+      ])
     },
   },
 ]

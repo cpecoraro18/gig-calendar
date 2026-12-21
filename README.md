@@ -23,7 +23,7 @@ It is a calendar first. The tools live inside it, not the other way round.
   it, keeping its identity and its guests.
 - **Tools** on any event, offered in the event sheet.
 - **Social posts** — a vertical image of one gig, this week's gigs or the rest
-  of the month's, in fifty-six styles, with or without a photo. The ▣ button
+  of the month's, in sixty-eight styles, with or without a photo. The ▣ button
   above the ＋, or the tool on any upcoming event.
 - **Light and dark**, following the phone unless you pick one in ⚙.
 - **A welcome on first sign-in** that says what's here and asks the two
@@ -161,7 +161,7 @@ being a spot colour, so a run of dates reads as a set list rather than a row of
 badges. The expressive styles follow. Most posts want the front of the strip;
 the back of it is there for the ones that don't.
 
-**Photos.** Add one and twenty-three more styles appear, built around a picture,
+**Photos.** Add one and thirty-one more styles appear, built around a picture,
 and the strip puts them first. The quiet eight lead again — Full, Cover, Header,
 Inset, Square, Base, Tint, Panel — which add nothing to the photograph at all:
 no bar across the crop, no ring, no duotone. What varies is where the picture
@@ -173,17 +173,17 @@ A crop slider decides what survives the squeeze into a vertical frame, which
 matters because a phone photo cropped to 9:16 takes someone's head off about half the
 time. The image never leaves the phone: it is resampled to 1800px in a canvas
 and drawn straight into the poster, so there is no upload and nothing to delete
-afterwards. Remove it and the styles go back to the thirty-three typographic
+afterwards. Remove it and the styles go back to the thirty-seven typographic
 ones.
 
-`src/tools/poster/` splits four ways, and the split is what makes fifty-six
+`src/tools/poster/` splits four ways, and the split is what makes sixty-eight
 styles affordable:
 
 | file | job |
 | --- | --- |
 | `paint.js` | the canvas kit — type fitting, tracking, grain, gradients, bulbs |
 | `posters.js` | calendar events → act, venue, day, time |
-| `themes.js` | the fifty-six looks: palette, type, background, a few switches |
+| `themes.js` | the sixty-eight looks: palette, type, background, a few switches |
 | `render.js` | the two layouts — one gig as a hero, several as a list |
 
 A theme is a palette and a dozen lines of background, never a layout. The hard
@@ -206,6 +206,26 @@ somewhere else never moves the typographic styles.
 Thumbnails in the style picker run the same code at 8% scale. `measureText`
 ignores the canvas transform, so a thumbnail is a true miniature of the export
 rather than a simplified drawing that flatters it.
+
+#### Making a post without the app
+
+`scripts/make-post.mjs` runs the same templates and layout code in Node, so a
+post can be made from a request — by Claude, or from a terminal — with no
+tapping. The words come from a calendar event and the picture is the one you
+hand it; nothing is generated.
+
+```sh
+npm install
+npm run post -- --event gig.json --photo band.jpg --template full --tz America/Chicago
+npm run post -- --act "Sean McKee Band" --venue "Buddy Guy's Legends" \
+  --start 2027-02-25T21:00:00-06:00 --photo band.jpg --size post --out post.png
+npm run post -- --templates            # list every style
+npm run post -- --event gig.json --photo band.jpg --contact-sheet   # every style in one image
+```
+
+`--event` takes a Google Calendar event as JSON (or an array of them, for a list
+post). Run `npm run post -- --help` for the rest: kicker, footer, crop focus,
+address detail. Fonts are whatever the machine has, as in the browser.
 
 ## How events load
 
